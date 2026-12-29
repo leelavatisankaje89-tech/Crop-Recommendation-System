@@ -1,33 +1,33 @@
-from pathlib import Path
 import streamlit as st
 import pandas as pd
+import joblib
 
-# Project folder location
-BASE_DIR = Path(__file__).resolve().parent
-
-# CSV file location
-DATA_PATH = BASE_DIR / ("Crop_recommendation (3) - Copy.csv")
-
-# Check whether CSV exists
-if not DATA_PATH.exists():
-    st.error("Crop_recommendation.csv file not found!")
-    st.write("Please place the CSV file inside the Crop Recommendation System folder.")
-    st.stop()
-
-# Read dataset
-df = pd.read_csv(DATA_PATH)
-
-# Streamlit application
 st.title("🌱 Crop Recommendation System")
+st.write("Enter soil and weather details to predict the best crop.")
 
-st.success("Dataset loaded successfully!")
+model = joblib.load("model.joblib")
 
-st.subheader("Dataset Preview")
-st.dataframe(df.head())
+st.subheader("Enter the Details")
 
-st.subheader("Dataset Information")
-st.write("Total Rows:", len(df))
-st.write("Total Columns:", len(df.columns))
+N = st.number_input("Nitrogen (N)", min_value=0.0)
+P = st.number_input("Phosphorus (P)", min_value=0.0)
+K = st.number_input("Potassium (K)", min_value=0.0)
+temperature = st.number_input("Temperature")
+humidity = st.number_input("Humidity")
+ph = st.number_input("Soil pH")
+rainfall = st.number_input("Rainfall")
 
-st.subheader("Available Crops")
-st.write(df["label"].unique())
+if st.button("Predict Crop"):
+    data = pd.DataFrame([{
+        "N": N,
+        "P": P,
+        "K": K,
+        "temperature": temperature,
+        "humidity": humidity,
+        "ph": ph,
+        "rainfall": rainfall
+    }])
+
+    prediction = model.predict(data)
+
+    st.success(f"Recommended Crop: {prediction[0]}")
